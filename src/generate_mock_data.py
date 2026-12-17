@@ -11,7 +11,7 @@ livestock_types = ['Dairy Cattle', 'Beef Cattle', 'Swine', 'Poultry']
 # 1. Generate USDA NASS Data
 print("Generating USDA NASS Livestock data...")
 with open('data/raw/usda_nass_livestock.csv', 'w', newline='') as f:
-    writer = csv.writer(f)
+    writer = csv.writer(f, lineterminator='\n')
     writer.writerow(['producer_id', 'producer_name', 'region', 'livestock_type', 'head_count', 'reporting_year', 'program_intervention_adopted'])
     
     for i in range(1, 501):
@@ -39,7 +39,7 @@ with open('data/raw/usda_nass_livestock.csv', 'w', newline='') as f:
 # 2. Generate EPA GHG Factors
 print("Generating EPA GHG Emissions Factors...")
 with open('data/raw/epa_ghg_factors.csv', 'w', newline='') as f:
-    writer = csv.writer(f)
+    writer = csv.writer(f, lineterminator='\n')
     writer.writerow(['livestock_type', 'region', 'emissions_factor_mt_co2e_per_head'])
     
     # Base factors
@@ -54,16 +54,16 @@ with open('data/raw/epa_ghg_factors.csv', 'w', newline='') as f:
 # 3. Generate Users Roles for RLS
 print("Generating Users Roles...")
 with open('data/raw/users_roles.csv', 'w', newline='') as f:
-    writer = csv.writer(f)
+    writer = csv.writer(f, lineterminator='\n')
     writer.writerow(['user_email', 'role', 'region_access', 'producer_id_access'])
     
     # Regional Managers
     for reg in regions:
-        writer.writerow([f"manager_{reg.lower()}@elanco.com", 'Regional Manager', reg, 'ALL'])
+        writer.writerow([f"manager_{reg.lower()}@example.com", 'Regional Manager', reg, 'ALL'])
         
     # Producers
     for i in range(1, 501):
         producer_id = f"P{i:04d}"
-        writer.writerow([f"owner_{producer_id.lower()}@farm.com", 'Producer', 'ALL', producer_id])
+        writer.writerow([f"owner_{producer_id.lower()}@example.org", 'Producer', 'ALL', producer_id])
 
 print("Mock data generation complete.")

@@ -42,6 +42,6 @@ This role restricts a user to only see farm operations within their assigned reg
 ## Testing the Roles
 1. In the **Modeling** tab, click **View as**.
 2. Check the box for **Producer** and check **Other user**.
-3. Enter a mock producer email, e.g., `owner_p0012@farm.com`.
+3. Enter a mock producer email, e.g., `owner_p0012@example.org`.
 4. Observe the dashboards filter down to only show data for Producer P0012.
-5. Repeat for **Regional Manager** using an email like `manager_midwest@elanco.com` and observe it showing all Midwest operations.
+5. Repeat for **Regional Manager** using an email like `manager_midwest@example.com` and observe it showing all Midwest operations.
