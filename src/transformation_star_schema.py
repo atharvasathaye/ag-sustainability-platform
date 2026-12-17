@@ -30,7 +30,9 @@ def build_star_schema():
             l_type = row['livestock_type']
             reg = row['region']
             head_count = int(row['head_count'])
-            factor = epa_factors.get((reg, l_type), 0.0)
+            if (reg, l_type) not in epa_factors:
+                raise KeyError(f"No EPA factor for {l_type} in {reg} (producer {p_id})")
+            factor = epa_factors[(reg, l_type)]
             
             total_emissions = head_count * factor
             
@@ -46,7 +48,7 @@ def build_star_schema():
             
     # Write Dim_Producer
     with open('data/processed/dim_producer.csv', 'w', newline='') as f:
-        writer = csv.DictWriter(f, fieldnames=['producer_id', 'producer_name', 'region'])
+        writer = csv.DictWriter(f, fieldnames=['producer_id', 'producer_name', 'region'], lineterminator='\n')
         writer.writeheader()
         writer.writerows(dim_producer.values())
         
@@ -54,7 +56,7 @@ def build_star_schema():
     with open('data/processed/fact_emissions.csv', 'w', newline='') as f:
         fieldnames = ['producer_id', 'reporting_year', 'livestock_type', 'head_count', 
                       'emissions_factor', 'total_emissions_mt_co2e', 'program_intervention_adopted']
-        writer = csv.DictWriter(f, fieldnames=fieldnames)
+        writer = csv.DictWriter(f, fieldnames=fieldnames, lineterminator='\n')
         writer.writeheader()
         writer.writerows(fact_emissions)
         

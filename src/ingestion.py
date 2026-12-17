@@ -1,4 +1,5 @@
 import csv
+import os
 
 def ingest_and_verify():
     print("Starting Databricks simulated ingestion & data verification...")
@@ -8,6 +9,7 @@ def ingest_and_verify():
     
     with open('data/raw/usda_nass_livestock.csv', 'r') as f:
         reader = csv.DictReader(f)
+        fieldnames = reader.fieldnames
         for row in reader:
             # Business rules for verification
             is_valid = True
@@ -32,20 +34,20 @@ def ingest_and_verify():
                 row['quarantine_reason'] = " | ".join(reason)
                 quarantined_records.append(row)
                 
+    os.makedirs('data/processed', exist_ok=True)
+    os.makedirs('data/quarantine', exist_ok=True)
+
     # Write clean data
     if clean_records:
         with open('data/processed/clean_usda.csv', 'w', newline='') as f:
-            writer = csv.DictReader(open('data/raw/usda_nass_livestock.csv', 'r'))
-            out_writer = csv.DictWriter(f, fieldnames=writer.fieldnames)
+            out_writer = csv.DictWriter(f, fieldnames=fieldnames, lineterminator='\n')
             out_writer.writeheader()
             out_writer.writerows(clean_records)
             
     # Write quarantined data
     if quarantined_records:
         with open('data/quarantine/quarantined_usda.csv', 'w', newline='') as f:
-            # Need to get fieldnames from the first record
-            fieldnames = list(quarantined_records[0].keys())
-            out_writer = csv.DictWriter(f, fieldnames=fieldnames)
+            out_writer = csv.DictWriter(f, fieldnames=fieldnames + ['quarantine_reason'], lineterminator='\n')
             out_writer.writeheader()
             out_writer.writerows(quarantined_records)
             
