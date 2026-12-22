@@ -2,7 +2,7 @@ import csv
 import os
 
 def ingest_and_verify():
-    print("Starting Databricks simulated ingestion & data verification...")
+    print("Starting ingestion and data verification...")
     
     clean_records = []
     quarantined_records = []
