@@ -49,3 +49,25 @@ def test_every_fact_has_a_factor_and_a_producer():
     for r in facts[:50]:
         expected = round(int(r["head_count"]) * float(r["emissions_factor"]), 2)
         assert abs(float(r["total_emissions_mt_co2e"]) - expected) < 0.01
+
+
+sys.path.insert(0, os.path.join(REPO_ROOT, "src"))
+from ingestion import verify_row  # noqa: E402
+
+GOOD = {"region": "Midwest", "head_count": "120"}
+
+
+@pytest.mark.parametrize("row, expected", [
+    (GOOD, []),
+    ({**GOOD, "region": ""}, ["Missing Critical Data Element: Region"]),
+    ({**GOOD, "region": "   "}, ["Missing Critical Data Element: Region"]),
+    ({**GOOD, "head_count": "0"}, ["Invalid Integrity Check: Negative/Zero Head Count"]),
+    ({**GOOD, "head_count": "-5"}, ["Invalid Integrity Check: Negative/Zero Head Count"]),
+    ({**GOOD, "head_count": "12.5"}, ["Invalid Integrity Check: Non-integer Head Count"]),
+    ({**GOOD, "head_count": ""}, ["Invalid Integrity Check: Non-integer Head Count"]),
+    ({"region": "Midwest", "head_count": None}, ["Invalid Integrity Check: Non-integer Head Count"]),
+    ({"region": "", "head_count": "-1"}, ["Missing Critical Data Element: Region",
+                                          "Invalid Integrity Check: Negative/Zero Head Count"]),
+])
+def test_verify_row_rules(row, expected):
+    assert verify_row(row) == expected
