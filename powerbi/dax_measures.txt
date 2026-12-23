@@ -25,6 +25,7 @@ Total Active Producers = DISTINCTCOUNT(fact_emissions[producer_id])
 Intervention Adoption Rate = DIVIDE([Producers with Intervention], [Total Active Producers], 0)
 
 // 7. Year-over-Year Emissions Change
+// Needs a date table (dim_date) marked as a date table; the pipeline does not build one yet.
 YoY Emissions Change = 
 VAR CurrentEmissions = [Total Emissions]
 VAR PreviousEmissions = CALCULATE([Total Emissions], SAMEPERIODLASTYEAR(dim_date[Date]))
